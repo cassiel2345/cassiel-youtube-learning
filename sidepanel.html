@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Digest</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+    <link rel="stylesheet" href="corpus.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <!-- Note: the panel's own "YouTube Digest" title is shown by Chrome's side-panel
+         title bar, so we don't repeat a logo here. -->
+    <div class="header">
+      <div class="header-top">
+        <!-- Video info -->
+        <div class="video-info" id="videoInfo" style="display: none">
+          <div class="video-title" id="videoTitle"></div>
+          <div class="video-channel" id="videoChannel"></div>
+        </div>
+        <button
+          class="settings-btn"
+          id="settingsBtn"
+          type="button"
+          title="Open YouTube Digest settings"
+          aria-label="Open YouTube Digest settings"
+        >
+          Settings
+        </button>
+      </div>
+
+      <form class="word-search-form" id="wordSearchForm" role="search" aria-label="查单词">
+        <label for="wordSearchInput">查单词 <span>Word lookup</span></label>
+        <div class="word-search-row">
+          <input id="wordSearchInput" type="search" placeholder="输入英文单词或短语" maxlength="100" required autocomplete="off" />
+          <button id="wordSearchBtn" type="submit">查词</button>
+        </div>
+        <p>查询成功后自动收藏 · 英文先显示，中文点击展开</p>
+      </form>
+
+      <!-- Tab navigation -->
+      <div class="tabs" id="tabsNav" style="display: none">
+        <button class="tab active" data-tab="transcript">Transcript</button>
+        <button class="tab" data-tab="overview">Overview</button>
+        <button class="tab" data-tab="notes">Notes</button>
+        <button class="tab" data-tab="vocabulary">学习库</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content" id="contentArea">
+      <!-- WELCOME STATE -->
+      <div id="welcomeState" class="welcome-container">
+        <div class="welcome-icon">&#9655;</div>
+        <div class="welcome-title">Ready to Digest</div>
+        <div class="welcome-desc">
+          Navigate to a YouTube video and click the extension icon to get an
+          AI-powered digest.
+        </div>
+      </div>
+
+      <!-- LOADING STATE -->
+      <div id="loadingState" style="display: none">
+        <div class="loading-container">
+          <div class="loading-bar"></div>
+          <div class="loading-text" id="loadingText">Fetching transcript</div>
+          <div class="loading-subtext" id="loadingSubtext">
+            Extracting captions from video...
+          </div>
+        </div>
+      </div>
+
+      <!-- ERROR STATE -->
+      <div id="errorState" style="display: none">
+        <div class="error-container">
+          <div class="error-icon">&#9888;</div>
+          <div class="error-title" id="errorTitle">Error</div>
+          <div class="error-message" id="errorMessage">
+            Something went wrong.
+          </div>
+          <button class="error-btn" id="errorBtn">Try Again</button>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsState" style="display: none">
+        <!-- TAB: Transcript (default - no LLM required) -->
+        <div class="tab-panel active" data-panel="transcript">
+          <div class="section">
+            <div class="section-header transcript-section-header">
+              <div class="transcript-header-main">
+                <div class="section-title-wrap">
+                  <div class="section-title">Full Transcript</div>
+                </div>
+                <div
+                  class="transcript-mode-control"
+                  id="transcriptModeControl"
+                  role="group"
+                  aria-label="Transcript language"
+                >
+                  <button
+                    class="transcript-mode-btn active"
+                    type="button"
+                    data-transcript-mode="original"
+                    aria-pressed="true"
+                  >Original</button>
+                  <button
+                    class="transcript-mode-btn"
+                    type="button"
+                    data-transcript-mode="zh"
+                    aria-pressed="false"
+                  >中文</button>
+                  <button
+                    class="transcript-mode-btn"
+                    type="button"
+                    data-transcript-mode="bilingual"
+                    aria-pressed="false"
+                  >双语</button>
+                  <span
+                    class="translation-spinner"
+                    id="langSpinner"
+                    aria-label="Translating"
+                  ></span>
+                </div>
+              </div>
+              <div class="transcript-actions">
+                <select id="learningIntensity" class="learning-intensity" title="Smart reading intensity">
+                  <option value="light">轻量</option>
+                  <option value="balanced" selected>均衡</option>
+                  <option value="deep">深度</option>
+                </select>
+                <button class="enhance-btn smart-reading-btn" id="smartReadingBtn">智能精读</button>
+                <button class="enhance-btn" id="copyTranscriptBtn">Copy</button>
+                <button class="enhance-btn" id="exportTranscriptBtn">
+                  Export
+                </button>
+              </div>
+            </div>
+            <div id="transcriptList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: Overview (chapters + key quotes) - requires LLM -->
+        <div class="tab-panel" data-panel="overview">
+          <div class="overview-toolbar" aria-label="Overview language">
+            <button class="overview-mode-btn" data-overview-mode="en">English</button>
+            <button class="overview-mode-btn active" data-overview-mode="zh">中文</button>
+            <button class="overview-mode-btn" data-overview-mode="bilingual">双语</button>
+          </div>
+
+          <div class="section overview-quick-section">
+            <div class="section-title" id="overviewQuickTitle">快速了解</div>
+            <div class="overview-quick-card" id="overviewQuickCard">
+              打开 Overview 后，将在这里快速了解视频内容。
+            </div>
+          </div>
+
+          <!-- Chapters -->
+          <div class="section">
+            <div class="section-title" id="overviewChaptersTitle">章节</div>
+            <ul class="chapter-list" id="chapterList">
+              <li
+                class="chapter-item"
+                style="
+                  color: var(--text-muted);
+                  cursor: default;
+                  border-color: var(--border);
+                "
+              >
+                Chapters will appear here
+              </li>
+            </ul>
+          </div>
+
+          <!-- Key Quotes -->
+          <div class="section">
+            <div class="section-title" id="overviewQuotesTitle">重点引用</div>
+            <div id="quotesList">
+              <div
+                class="quote-item"
+                style="
+                  color: var(--text-muted);
+                  border-left-color: var(--border);
+                  cursor: default;
+                "
+              >
+                <div class="quote-text" style="font-style: normal">
+                  Quotes will be extracted when you view this tab...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Notes -->
+        <div class="tab-panel" data-panel="notes">
+          <div class="section">
+            <div class="section-header">
+              <div class="section-title">Saved Notes</div>
+              <div class="notes-filter">
+                <button
+                  class="enhance-btn active"
+                  id="notesFilterThis"
+                  aria-pressed="true"
+                >
+                  This Video
+                </button>
+                <button
+                  class="enhance-btn"
+                  id="notesFilterAll"
+                  aria-pressed="false"
+                >
+                  All Notes
+                </button>
+              </div>
+            </div>
+            <p class="notes-intro" id="notesIntro">
+              Move your mouse over the video and click the 📝 Note button to
+              save timestamped notes, or press the "n" key while the video is
+              focused.
+            </p>
+            <div id="notesList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: Vocabulary -->
+        <div class="tab-panel" data-panel="vocabulary">
+          <div class="library-switch" role="group" aria-label="学习库分类"><button type="button" data-library="words" class="active" aria-pressed="true">单词本</button><button type="button" data-library="corpus" aria-pressed="false">语料库</button></div>
+          <div class="section" id="wordLibraryPane">
+            <div class="section-header vocabulary-section-header">
+              <div class="section-title">Vocabulary</div>
+              <div class="vocabulary-export-actions">
+                <button class="enhance-btn" id="exportVocabularyBtn">Export CSV</button>
+                <details class="vocabulary-pdf-menu" id="vocabularyPdfMenu">
+                  <summary class="enhance-btn">导出 PDF ▾</summary>
+                  <div class="vocabulary-pdf-options">
+                    <p>导出全部已收藏单词</p>
+                    <button type="button" data-vocabulary-pdf="detailed">详细版 PDF</button>
+                    <button type="button" data-vocabulary-pdf="meaning">释义版 PDF</button>
+                    <p>打开打印窗口后选择“另存为 PDF”。</p>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <p class="notes-intro" id="vocabularyIntro">
+              Words include IPA and one-tap pronunciation; phrases stay in their original context. English definitions are shown first, while Chinese support stays optional. Saved vocabulary is highlighted across videos.
+            </p>
+            <section class="review-center" id="reviewCenter">
+              <div class="review-summary">
+                <div><span id="reviewDueCount">0</span><small>今日待复习</small></div>
+                <div><span id="reviewTodayCount">0/20</span><small>今日已复习</small></div>
+                <div><span id="reviewNewCount">0/10</span><small>今日新词</small></div>
+              </div>
+              <p class="review-limit-note" id="reviewLimitNote">每天最多 10 个新词、20 个复习项，超出部分自动顺延。</p>
+              <button class="enhance-btn review-start-btn" id="startReviewBtn" type="button">开始今日复习</button>
+              <div class="review-session" id="reviewSession" hidden>
+                <div class="review-progress" id="reviewProgress"></div>
+                <article class="review-card" id="reviewCard"></article>
+              </div>
+            </section>
+            <input class="vocabulary-search" id="vocabularySearch" type="search" placeholder="Search saved words" />
+            <div id="vocabularyList"></div>
+          </div>
+          <section class="corpus-panel" id="corpusLibraryPane" hidden>
+            <div class="corpus-heading"><div><h2>语料库</h2><p>AI 自动整理词组与句型，默认收藏；你只需取消不需要的内容。</p></div><details class="vocabulary-pdf-menu" id="corpusPdfMenu"><summary class="enhance-btn">导出 PDF ▾</summary><div class="vocabulary-pdf-options"><button type="button" data-corpus-pdf="detailed">详细版 PDF</button><button type="button" data-corpus-pdf="meaning">释义版 PDF</button><p>导出当前筛选下已收藏的语料。</p></div></details></div>
+            <div class="corpus-status"><span id="corpusStatus" role="status">加载视频字幕后，AI 会自动整理语料。</span><button id="corpusAnalyzeBtn" type="button">重新分析</button></div>
+            <div id="corpusError" class="corpus-error" hidden></div>
+            <div class="corpus-filters"><div role="group" aria-label="语料收藏状态"><button type="button" data-corpus-status="saved" class="active" aria-pressed="true">已收藏</button><button type="button" data-corpus-status="all" aria-pressed="false">全部识别结果</button></div><div role="group" aria-label="语料类型"><button type="button" data-corpus-type="all" class="active" aria-pressed="true">全部</button><button type="button" data-corpus-type="phrase" aria-pressed="false">词组</button><button type="button" data-corpus-type="pattern" aria-pressed="false">句型</button></div></div>
+            <div class="corpus-search"><input id="corpusSearch" type="search" placeholder="搜索英文表达、中文含义或句型结构" aria-label="搜索语料" /><select id="corpusVideoScope" aria-label="语料视频范围"><option value="current">当前视频</option><option value="all">全部视频</option></select></div>
+            <div class="corpus-cards" id="corpusCards"></div>
+            <p class="corpus-footnote">点击“已收藏”可取消；取消状态会保留。PDF 仅包含已收藏语料。</p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto-scroll follow button — appears when user scrolls away from playback position -->
+    <button
+      class="follow-playback-btn"
+      id="followPlaybackBtn"
+      style="display: none"
+    >
+      Follow playback
+    </button>
+
+    <script src="settings.js"></script>
+    <script src="word-lookup.js"></script>
+    <script src="corpus.js"></script>
+    <script src="sidepanel.js"></script>
+    <script src="corpus-panel.js"></script>
+  </body>
+</html>
