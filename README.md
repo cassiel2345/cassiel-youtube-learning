@@ -1,5 +1,13 @@
 # YouTube Digest Learning
 
+## Download & install · v1.4.3
+
+- **[Download the latest install ZIP](https://github.com/cassiel2345/cassiel-youtube-learning/releases/download/v1.4.3/cassiel-youtube-learning-v1.4.3.zip)**
+- **[下载中文安装与使用说明 / Chinese installation and usage guide](https://github.com/cassiel2345/cassiel-youtube-learning/releases/download/v1.4.3/INSTALL.zh-CN.md)**
+- [View the latest Release and installation steps](https://github.com/cassiel2345/cassiel-youtube-learning/releases/latest)
+
+Download and extract the ZIP. In Chrome's extensions page, enable Developer mode, click **Load unpacked**, and select the folder containing `manifest.json`. On first use, enter your own Supadata and DeepSeek API keys in the extension settings.
+
 > A learning-focused community edition based on [YouTube Digest](https://github.com/zarazhangrui/youtube-digest) by Zara Zhang. Version 1.4.3 builds a complete watch, understand, shadow, collect, review, and deep-reading workflow around real YouTube videos.
 
 This project preserves the upstream MIT License and copyright notice. It is an independent derivative project and is not an official release of the original author.

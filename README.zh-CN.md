@@ -1,5 +1,13 @@
 # YouTube Digest Learning
 
+## 下载与安装 · v1.4.3
+
+- **[下载最新版安装包 ZIP](https://github.com/cassiel2345/cassiel-youtube-learning/releases/download/v1.4.3/cassiel-youtube-learning-v1.4.3.zip)**
+- **[下载中文安装与使用说明](https://github.com/cassiel2345/cassiel-youtube-learning/releases/download/v1.4.3/INSTALL.zh-CN.md)**
+- [查看最新 Release 与安装步骤](https://github.com/cassiel2345/cassiel-youtube-learning/releases/latest)
+
+下载后解压，在 Chrome 扩展管理页开启开发者模式，点击“加载已解压的扩展程序”，选择包含 `manifest.json` 的文件夹。首次使用时，在扩展设置中填写自己的 Supadata 和 DeepSeek API Key。
+
 > 这是一个面向英语学习的社区二创版本，基于 Zara Zhang 开发的 [YouTube Digest](https://github.com/zarazhangrui/youtube-digest)。当前 1.4.3 版本围绕真实 YouTube 视频建立了“观看、理解、跟读、积累、复习、精读导出”的完整学习流程。
 
 本项目保留上游项目的 MIT License 与版权声明，属于独立的衍生项目，并非原作者发布的官方版本。
